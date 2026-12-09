@@ -1,0 +1,151 @@
+
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>PROXIMA EXPLORER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#e8eef8;font-family:Arial,sans-serif}
+header{padding:25px 20px;background:linear-gradient(145deg,#172b48,#080d18);border-bottom:1px solid #263750}
+.tag{color:#8bbcff;font-size:11px;letter-spacing:2px}
+h1{font-size:25px;margin:12px 0 5px}
+.sub{color:#aab8ca;font-size:13px}
+main{padding:18px;max-width:650px;margin:auto}
+h2{font-size:17px;margin:24px 0 12px}
+.card{background:#111c2c;border:1px solid #273951;border-radius:13px;padding:16px;margin-bottom:12px}
+.hero{background:linear-gradient(135deg,#25243e,#111c2c)}
+.big{font-size:27px;font-weight:bold;margin:8px 0}
+.muted{color:#aab8ca;font-size:13px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.value{font-size:20px;font-weight:bold;margin:8px 0}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#397bd5;color:white;font-size:15px;font-weight:bold;margin-top:12px}
+button:disabled{opacity:.6}
+.status{font-size:13px;color:#aab8ca;line-height:1.6}
+.green{color:#69d9a1}
+.orange{color:#ffcb78}
+a{color:#8bbcff}
+footer{padding:25px 18px;color:#8191a6;font-size:12px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+<div class="tag">SCIENTIFIC EXPLORATION SYSTEM</div>
+<h1>PROXIMA EXPLORER</h1>
+<div class="sub">Missione di ricerca · Proxima Centauri b</div>
+</header>
+
+<main>
+<section class="card hero">
+<div class="tag">OBIETTIVO PRINCIPALE</div>
+<div class="big">PROXIMA b</div>
+<div class="muted">Un pianeta extrasolare che orbita attorno alla nana rossa Proxima Centauri, la stella più vicina al Sole.</div>
+</section>
+
+<h2>01 · Identificazione astronomica</h2>
+<div class="grid">
+<div class="card">
+<div class="muted">Distanza dalla Terra</div>
+<div class="value">4,24 a.l.</div>
+</div>
+<div class="card">
+<div class="muted">Periodo orbitale</div>
+<div class="value">11,2 giorni</div>
+</div>
+<div class="card">
+<div class="muted">Stella ospite</div>
+<div class="value">Proxima Cen</div>
+</div>
+<div class="card">
+<div class="muted">Tipologia</div>
+<div class="value">Esopianeta</div>
+</div>
+</div>
+
+<h2>02 · Collegamento con NASA</h2>
+<div class="card">
+<div class="status" id="nasaStatus">In attesa della prima interrogazione dell'archivio NASA.</div>
+<button id="nasaButton" onclick="loadNASA()">INTERROGA ARCHIVIO NASA</button>
+<div id="nasaResult" class="muted" style="margin-top:14px"></div>
+</div>
+
+<h2>03 · Centro di ricerca</h2>
+<div class="card">
+<strong>Ricerca biologica</strong>
+<p class="muted">Obiettivo: studiare eventuali dati atmosferici e possibili indicatori biologici. Nessuna prova di vita è attualmente confermata.</p>
+</div>
+<div class="card">
+<strong>Ricerca di segnali extraterrestri</strong>
+<p class="muted">Obiettivo: consultare osservazioni radio e ricerche SETI relative a Proxima Centauri.</p>
+</div>
+<div class="card">
+<strong>Ricerca di luci artificiali</strong>
+<p class="muted">Obiettivo: studiare la possibilità di individuare tecnofirme luminose. Non risultano città artificiali confermate su Proxima b.</p>
+</div>
+
+<h2>04 · Registro scientifico</h2>
+<div class="card">
+<div class="muted" id="log">Sistema inizializzato.<br>In attesa di interrogazioni scientifiche.</div>
+</div>
+</main>
+
+<footer>
+PROXIMA EXPLORER · VERSIONE 1.0<br>
+Le informazioni devono essere verificate attraverso fonti scientifiche indipendenti.<br>
+Fonte dati planetari: NASA Exoplanet Archive.<br>
+<a href="https://exoplanetarchive.ipac.caltech.edu/" target="_blank" rel="noopener">Apri archivio NASA</a>
+</footer>
+
+<script>
+async function loadNASA(){
+ const button=document.getElementById("nasaButton");
+ const status=document.getElementById("nasaStatus");
+ const result=document.getElementById("nasaResult");
+ const log=document.getElementById("log");
+
+ button.disabled=true;
+ button.textContent="INTERROGAZIONE IN CORSO...";
+ status.textContent="Connessione all'archivio NASA in corso...";
+ result.textContent="";
+
+ try{
+  const query="SELECT pl_name,hostname,discoverymethod,disc_year,pl_bmasse,pl_orbper,sy_dist FROM pscomppars WHERE pl_name='Proxima Cen b'";
+  const url="https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query="+encodeURIComponent(query)+"&format=json";
+
+  const response=await fetch(url);
+  if(!response.ok) throw new Error("Risposta HTTP "+response.status);
+
+  const data=await response.json();
+  if(!Array.isArray(data)||data.length===0){
+   throw new Error("Nessun risultato trovato nella tabella interrogata.");
+  }
+
+  const p=data[0];
+  const lines=[
+   "<strong>Risultato restituito dall'archivio NASA</strong>",
+   "Pianeta: "+p.pl_name,
+   "Stella: "+p.hostname,
+   "Metodo di scoperta: "+p.discoverymethod,
+   "Anno di scoperta: "+p.disc_year,
+   "Massa terrestre: "+p.pl_bmasse,
+   "Periodo orbitale (giorni): "+p.pl_orbper,
+   "Distanza (parsec): "+p.sy_dist
+  ];
+
+  result.innerHTML=lines.join("<br>");
+  status.innerHTML='<span class="green">Interrogazione completata.</span> Dati ricevuti dalla NASA.';
+  log.textContent="Interrogazione NASA completata. Risultati ricevuti: "+data.length+".";
+ }catch(error){
+  status.innerHTML='<span class="orange">Interrogazione non completata.</span>';
+  result.textContent="Dettaglio: "+error.message+". Potrebbe esserci un problema di rete, disponibilità del servizio o risposta dell'archivio.";
+  log.textContent="Interrogazione NASA non riuscita. Nessun dato nuovo registrato.";
+ }finally{
+  button.disabled=false;
+  button.textContent="INTERROGA ARCHIVIO NASA";
+ }
+}
+</script>
+</body>
+</html>
